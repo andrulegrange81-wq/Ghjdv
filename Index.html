@@ -448,6 +448,31 @@ $('file').onchange=e=>{
 $('unphoto').onclick=()=>{document.body.classList.remove('photo');$('unphoto').hidden=true;store.set('gemPhoto','');setColors(JEWELS);};
 if(store.get('gemPhoto'))theme(store.get('gemPhoto'));
 size();reset();
+ (function() {
+  const unlock = () => {
+    // Finds your AudioContext variable regardless of what it's named
+    const ctx = window.audioCtx || window.ctx || window.ac || (typeof audioCtx !== 'undefined' ? audioCtx : null);
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume();
+    }
+    // Forces iOS WebKit hardware audio channel open
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (AudioCtx) {
+      const temp = ctx || new AudioCtx();
+      if (temp.state === 'suspended') temp.resume();
+      const buf = temp.createBuffer(1, 1, 22050);
+      const src = temp.createBufferSource();
+      src.buffer = buf;
+      src.connect(temp.destination);
+      src.start(0);
+    }
+    document.removeEventListener('touchstart', unlock);
+    document.removeEventListener('pointerdown', unlock);
+  };
+  document.addEventListener('touchstart', unlock, { passive: true });
+  document.addEventListener('pointerdown', unlock, { passive: true });
+})();
+
 </script>
 </body>
 </html>
